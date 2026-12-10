@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
+First stable release since 1.0.0: it includes everything in 1.0.1-beta.1 and 1.1.0-beta.1 below, plus these security fixes.
+
 ### Security
 
 - Bumped transitive `cross-spawn` 7.0.6 to 7.1.2 ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m); critical): cross-spawn: Command injection on Windows when spawning batch files. Lockfile only (automated audit fix).
@@ -78,7 +82,8 @@ First prerelease, published to the `next` channel. Requires Mealie v3.29.0 or la
 - HTTP auth modes: per-caller API key (default), server-wide API key, and an opt-in login form.
 - Encrypted SQLite token store so logins survive restarts and image updates.
 
-[Unreleased]: https://github.com/daften/mealie-mcp/compare/v1.1.0-beta.1...HEAD
+[Unreleased]: https://github.com/daften/mealie-mcp/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/daften/mealie-mcp/compare/v1.1.0-beta.1...v1.1.0
 [1.1.0-beta.1]: https://github.com/daften/mealie-mcp/compare/v1.0.1-beta.1...v1.1.0-beta.1
 [1.0.1-beta.1]: https://github.com/daften/mealie-mcp/compare/v1.0.0...v1.0.1-beta.1
 [1.0.0]: https://github.com/daften/mealie-mcp/compare/v0.1.1...v1.0.0
