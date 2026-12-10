@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - Bumped transitive `cross-spawn` 7.0.6 to 7.1.2 ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m); critical): cross-spawn: Command injection on Windows when spawning batch files. Lockfile only (automated audit fix).
+- Bumped transitive `hono` 4.13.17 to 4.13.24 (GHSA-656w-x92q-369m, GHSA-586x-c76g-h528, GHSA-74fm-fwc7-3fwp, GHSA-92p4-j3wq-jmqx, GHSA-h25j-2p75-qj33, GHSA-mhwf-w6q6-q58w, GHSA-39q9-qp46-w8xg; up to moderate) and `@hono/node-server` 2.1.6 to 2.1.11 (GHSA-8wcc-wqxr-28qp, GHSA-fj57-4f93-cfw6, GHSA-qhm2-7mpr-ghjp; moderate), both used by the MCP SDK's HTTP transport. Lockfile only.
+- Bumped transitive `express-rate-limit` 8.7.3 to 8.7.6 (GHSA-cppf-2hm6-mrvm; moderate), used by the MCP SDK. Lockfile only.
+- Bumped dev-only `vite` 8.3.6 to 8.4.2 (AIKIDO-2026-137384; high) and `tinyexec` 1.3.1 to 1.5.1 (AIKIDO-2026-687044; high), used by the docs build and tests. Neither ships in the package or image. Lockfile only.
 
 ## [1.1.0-beta.1] - 2026-11-18
 
