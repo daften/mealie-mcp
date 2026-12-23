@@ -80,9 +80,7 @@ export interface LoginAuth {
 }
 
 export type HttpAuth =
-  | { kind: 'per-caller' }
-  | { kind: 'server-key'; token: string }
-  | { kind: 'login'; auth: LoginAuth };
+  { kind: 'per-caller' } | { kind: 'server-key'; token: string } | { kind: 'login'; auth: LoginAuth };
 
 // Paths the login stack serves. Outside login mode they 404 instead of falling through to the bearer check.
 export const AUTH_PATHS = [
