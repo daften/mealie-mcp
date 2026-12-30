@@ -153,6 +153,21 @@ export function toRecipePatch(args: RecipeFieldArgs & { name?: string }): Record
   });
 }
 
+/**
+ * Mealie replaces `settings` and `nutrition` as a whole, even in a PATCH, and resets the keys it was not sent:
+ * turning on showNutrition alone made a private recipe public. Overlay the changes on the current values instead.
+ */
+async function patchRecipe(client: MealieClient, slug: string, patch: Record<string, unknown>): Promise<WrittenRecipe> {
+  const nested = (['settings', 'nutrition'] as const).filter((key) => patch[key] !== undefined);
+  if (nested.length === 0) return client.patch<WrittenRecipe>(`/recipes/${slug}`, patch);
+  const current = await client.get<Record<string, Record<string, unknown> | null | undefined>>(`/recipes/${slug}`);
+  const merged = { ...patch };
+  for (const key of nested) {
+    merged[key] = { ...current[key], ...defined(patch[key] as Record<string, unknown>) };
+  }
+  return client.patch<WrittenRecipe>(`/recipes/${slug}`, merged);
+}
+
 export function registerRecipeTools(server: McpServer, client: MealieClient): void {
   defineTool(
     server,
@@ -245,7 +260,7 @@ export function registerRecipeTools(server: McpServer, client: MealieClient): vo
       const slug = await client.post<string>('/recipes', { name: args.name });
       const { name: _name, ...fields } = toRecipePatch(args);
       if (Object.keys(fields).length === 0) return { slug, name: args.name };
-      return summarizeWrittenRecipe(await client.patch<WrittenRecipe>(`/recipes/${slug}`, fields));
+      return summarizeWrittenRecipe(await patchRecipe(client, slug, fields));
     },
   );
 
@@ -281,8 +296,7 @@ export function registerRecipeTools(server: McpServer, client: MealieClient): vo
       inputSchema: { slug: slugSchema, name: z.string().min(1).optional(), ...recipeFields },
       annotations: UPDATE_ANNOTATIONS,
     },
-    async ({ slug, ...fields }) =>
-      summarizeWrittenRecipe(await client.patch<WrittenRecipe>(`/recipes/${slug}`, toRecipePatch(fields))),
+    async ({ slug, ...fields }) => summarizeWrittenRecipe(await patchRecipe(client, slug, toRecipePatch(fields))),
   );
 
   defineTool(

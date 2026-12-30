@@ -157,6 +157,46 @@ describe('recipes', () => {
     expect(JSON.parse(text)).toMatchObject({ slug: 'soup', ingredient_count: 12, has_image: false });
     expect(text).not.toContain('recipeInstructions');
   });
+  it('merges partial settings and nutrition over the current recipe', async () => {
+    const client = mockClient({
+      get: vi.fn(async () => ({
+        slug: 'soup',
+        settings: { public: false, showNutrition: false, locked: true },
+        nutrition: { calories: '120', proteinContent: '5' },
+      })),
+    });
+    await run(setup(client), 'update_recipe', {
+      slug: 'soup',
+      settings: { showNutrition: true },
+      nutrition: { calories: null, fatContent: '3' },
+    });
+    expect(client.get).toHaveBeenCalledTimes(1);
+    expect(client.patch).toHaveBeenCalledWith('/recipes/soup', {
+      settings: { public: false, showNutrition: true, locked: true },
+      nutrition: { calories: null, proteinContent: '5', fatContent: '3' },
+    });
+  });
+  it('sends settings as given when the recipe has none', async () => {
+    const client = mockClient({ get: vi.fn(async () => ({ slug: 'soup', settings: null })) });
+    await run(setup(client), 'update_recipe', { slug: 'soup', settings: { public: true } });
+    expect(client.patch).toHaveBeenCalledWith('/recipes/soup', { settings: { public: true } });
+  });
+  it('does not read the recipe first when no settings or nutrition are given', async () => {
+    const client = mockClient();
+    await run(setup(client), 'update_recipe', { slug: 'soup', description: 'Hotter' });
+    expect(client.get).not.toHaveBeenCalled();
+    expect(client.patch).toHaveBeenCalledWith('/recipes/soup', { description: 'Hotter' });
+  });
+  it('keeps the settings Mealie gave a new recipe when create_recipe sets only some', async () => {
+    const client = mockClient({
+      post: vi.fn(async () => 'soup'),
+      get: vi.fn(async () => ({ slug: 'soup', settings: { public: false, showNutrition: false } })),
+    });
+    await run(setup(client), 'create_recipe', { name: 'Soup', settings: { showNutrition: true } });
+    expect(client.patch).toHaveBeenCalledWith('/recipes/soup', {
+      settings: { public: false, showNutrition: true },
+    });
+  });
   it('tells the model what ingredients need and that total time is not derived', () => {
     const { toolConfigs } = setup();
     const create = toolConfigs.get('create_recipe');
