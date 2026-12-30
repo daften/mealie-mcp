@@ -130,6 +130,14 @@ describe.skipIf(SKIP)('Integration: live Mealie', () => {
     expect(updated.description).toBe('Hotter');
     expect(updated.recipeIngredient).toHaveLength(2); // a partial update leaves other fields alone
 
+    await admin('update_recipe', { slug, settings: { public: false, disableComments: true } });
+    const before = await admin('get_recipe', { slug });
+    expect(before.settings).toMatchObject({ public: false, disableComments: true, showNutrition: true });
+    await admin('update_recipe', { slug, settings: { showAssets: true }, nutrition: { proteinContent: '5' } });
+    const merged = await admin('get_recipe', { slug });
+    expect(merged.settings).toEqual({ ...before.settings, showAssets: true });
+    expect(merged.nutrition).toEqual({ ...before.nutrition, proteinContent: '5' });
+
     expect((await admin('search_recipes', { search: `Soup ${id}`, tags: [tag.id] })).total).toBe(1);
     await admin('rate_recipe', { slug, rating: 4 });
     await admin('mark_recipe_made', { slug });

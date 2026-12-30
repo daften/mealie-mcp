@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Bumped `@modelcontextprotocol/sdk` 1.32.2 to 1.32.3. Lockfile only.
 
+### Fixed
+
+- `update_recipe` and `create_recipe` keep the recipe settings you don't mention, and `update_recipe` keeps the nutrition values you don't mention. Mealie resets whatever is missing from either object, so turning on `showNutrition` could make a private recipe public.
+
 ## [1.1.0] - 2026-12-11
 
 First stable release since 1.0.0: it includes everything in 1.0.1-beta.1 and 1.1.0-beta.1 below, plus these security fixes.
