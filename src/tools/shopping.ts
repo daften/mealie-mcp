@@ -21,7 +21,9 @@ const itemFields = {
   quantity: z.number().optional(),
   food_id: idSchema.optional().describe('From list_foods'),
   unit_id: idSchema.optional().describe('From list_units'),
-  label_id: idSchema.optional(),
+  label_id: idSchema
+    .optional()
+    .describe('Store section, from list_labels. Without one, an item shows under the label of its food'),
   checked: z.boolean().optional(),
 };
 

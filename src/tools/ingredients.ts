@@ -31,6 +31,20 @@ export function registerIngredientTools(server: McpServer, client: MealieClient)
     ({ ingredients, parser }) => client.post('/parser/ingredients', { ingredients, parser: parser ?? 'nlp' }),
   );
 
+  defineTool(
+    server,
+    'list_labels',
+    {
+      title: 'List labels',
+      description:
+        'Lists or searches labels, the store sections such as "Produce" that group a shopping list. Use the id as label_id on a food or a shopping item.',
+      inputSchema: { search: z.string().optional(), ...paginationShape },
+      annotations: READ_ANNOTATIONS,
+    },
+    async (args) =>
+      shapePage(await client.get<Paginated>('/groups/labels', { ...paginationQuery(args), search: args.search })),
+  );
+
   const aliasesSchema = z
     .array(z.string().min(1))
     .optional()
@@ -41,8 +55,8 @@ export function registerIngredientTools(server: McpServer, client: MealieClient)
     { singular: 'unit', plural: 'units', path: '/units' },
   ]) {
     const isUnit = kind.singular === 'unit';
-    // Only units have these; foods ignore them in Mealie, so they stay out of the food tools' schemas.
-    const unitShape: ToolShape = isUnit
+    // Mealie ignores the unit fields on foods and the label on units, so each stays out of the other's schemas.
+    const kindShape: ToolShape = isUnit
       ? {
           abbreviation: z.string().optional().describe('Short form, such as "kg"'),
           plural_abbreviation: z.string().optional().describe('Short form for quantities above one'),
@@ -57,7 +71,14 @@ export function registerIngredientTools(server: McpServer, client: MealieClient)
               'Show quantities as fractions. Mealie defaults to true, so 1.8 kg reads "1 4/5"; false keeps 1.8',
             ),
         }
-      : {};
+      : {
+          label_id: idSchema
+            .nullable()
+            .optional()
+            .describe(
+              'Store section, from list_labels; null clears it. Shopping items for this food show under it unless they have a label of their own',
+            ),
+        };
     const fieldsOf = (args: Record<string, unknown>) => ({
       name: args.name,
       pluralName: args.plural_name,
@@ -67,6 +88,7 @@ export function registerIngredientTools(server: McpServer, client: MealieClient)
       pluralAbbreviation: args.plural_abbreviation,
       useAbbreviation: args.use_abbreviation,
       fraction: args.fraction,
+      labelId: args.label_id,
     });
 
     defineTool(
@@ -95,7 +117,7 @@ export function registerIngredientTools(server: McpServer, client: MealieClient)
           plural_name: z.string().optional(),
           description: z.string().optional(),
           aliases: aliasesSchema,
-          ...unitShape,
+          ...kindShape,
         },
         annotations: WRITE_ANNOTATIONS,
       },
@@ -114,7 +136,7 @@ export function registerIngredientTools(server: McpServer, client: MealieClient)
           plural_name: z.string().optional(),
           description: z.string().optional(),
           aliases: aliasesSchema,
-          ...unitShape,
+          ...kindShape,
         },
         annotations: UPDATE_ANNOTATIONS,
       },

@@ -281,6 +281,33 @@ describe('foods and units', () => {
     expect(Object.keys(toolConfigs.get('update_food')?.inputSchema ?? {})).not.toContain('fraction');
     expect(Object.keys(toolConfigs.get('update_unit')?.inputSchema ?? {})).toContain('fraction');
   });
+  it('lists labels with a search', async () => {
+    const client = mockClient({
+      get: vi.fn(async () => ({ page: 1, per_page: 50, total: 0, total_pages: 0, items: [] })),
+    });
+    await run(setup(client), 'list_labels', { search: 'produce' });
+    expect(client.get).toHaveBeenCalledWith('/groups/labels', { page: 1, perPage: 50, search: 'produce' });
+  });
+  it('sets a label on a new food', async () => {
+    const client = mockClient();
+    await run(setup(client), 'create_food', { name: 'leek', label_id: TO });
+    expect(client.post).toHaveBeenCalledWith('/foods', { name: 'leek', labelId: TO });
+  });
+  it('changes, keeps and clears the label of a food', async () => {
+    const client = mockClient({ get: vi.fn(async () => ({ id: FROM, name: 'leek', labelId: LIST })) });
+    const m = setup(client);
+    await run(m, 'update_food', { id: FROM, label_id: TO });
+    expect(client.put).toHaveBeenLastCalledWith(`/foods/${FROM}`, { id: FROM, name: 'leek', labelId: TO });
+    await run(m, 'update_food', { id: FROM, name: 'leeks' });
+    expect(client.put).toHaveBeenLastCalledWith(`/foods/${FROM}`, { id: FROM, name: 'leeks', labelId: LIST });
+    await run(m, 'update_food', { id: FROM, label_id: null });
+    expect(client.put).toHaveBeenLastCalledWith(`/foods/${FROM}`, { id: FROM, name: 'leek', labelId: null });
+  });
+  it('offers label_id on foods only', () => {
+    const { toolConfigs } = setup();
+    expect(Object.keys(toolConfigs.get('update_food')?.inputSchema ?? {})).toContain('label_id');
+    expect(Object.keys(toolConfigs.get('update_unit')?.inputSchema ?? {})).not.toContain('label_id');
+  });
   it('merges foods and units with the body Mealie expects', async () => {
     const client = mockClient();
     const m = setup(client);

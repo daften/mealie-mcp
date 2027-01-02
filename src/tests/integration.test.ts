@@ -167,6 +167,35 @@ describe.skipIf(SKIP)('Integration: live Mealie', () => {
     await admin('delete_unit', { id: unit.id });
   });
 
+  it('assigns foods to labels, and shopping items follow', async () => {
+    const id = unique();
+    const label = (name: string) =>
+      api('/groups/labels', adminToken, { method: 'POST', body: JSON.stringify({ name: `${name} ${id}` }) });
+    const produce = await label('Produce');
+    const frozen = await label('Frozen');
+    const found = await admin('list_labels', { search: `Produce ${id}` });
+    expect(found.items.map((item: { id: string }) => item.id)).toContain(produce.id);
+
+    const food = await admin('create_food', { name: `Peas ${id}`, label_id: produce.id });
+    expect(food.labelId).toBe(produce.id);
+    const list = await admin('create_shopping_list', { name: `Labels ${id}` });
+    await admin('add_shopping_items', { list_id: list.id, items: [{ food_id: food.id, quantity: 1 }] });
+    const itemLabel = async () => (await admin('get_shopping_list', { id: list.id })).listItems[0].labelId;
+    expect(await itemLabel()).toBe(produce.id);
+
+    await admin('update_food', { id: food.id, label_id: frozen.id });
+    expect(await itemLabel()).toBe(frozen.id); // an item without its own label follows its food
+    // a partial update keeps the label
+    expect((await admin('update_food', { id: food.id, description: 'green' })).labelId).toBe(frozen.id);
+
+    expect((await admin('update_food', { id: food.id, label_id: null })).labelId).toBeNull();
+    await admin('delete_shopping_list', { id: list.id });
+    await admin('delete_food', { id: food.id });
+    for (const { id: labelId } of [produce, frozen]) {
+      await api(`/groups/labels/${labelId}`, adminToken, { method: 'DELETE' });
+    }
+  });
+
   it('runs the cookbook lifecycle', async () => {
     const id = unique();
     const tag = await admin('create_tag', { name: `Freezer ${id}` });
