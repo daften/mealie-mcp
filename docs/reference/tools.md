@@ -29,6 +29,7 @@
 | Tool | Description |
 |---|---|
 | `parse_ingredients` | Uses Mealie's parser to split free-text ingredient lines into quantity, unit and food. It only reads: nothing is created, so a food or unit Mealie does not know may come back without an id. Create it with create_food / create_unit before using it in create_recipe. |
+| `list_labels` | Lists or searches labels, the store sections such as "Produce" that group a shopping list. Use the id as label_id on a food or a shopping item. |
 | `list_foods` | Lists or searches foods in Mealie's shared vocabulary. Each item has its id and aliases. `search` is free text handled by Mealie; it is certain to look at the name, and whether it also matches plural names and aliases is up to Mealie, so try the plural or the alias too before concluding something is missing. |
 | `create_food` | Adds a food to Mealie's shared vocabulary. Recipes reference it by id, so create it here before using it in an ingredient. |
 | `update_food` | Changes the given fields of a food and leaves the others alone. |

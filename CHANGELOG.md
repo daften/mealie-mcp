@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `list_labels` lists the labels (store sections such as "Produce") that group a shopping list, and `create_food` and `update_food` accept `label_id` to assign a food to one. `null` clears it.
+
 ### Changed
 
 - Bumped `@modelcontextprotocol/sdk` 1.32.2 to 1.32.3. Lockfile only.
